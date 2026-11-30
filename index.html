@@ -40,7 +40,7 @@
   .btn:hover { transform:translateY(-2px); }
   .btn.dark { background:var(--ink); color:#fff; border-color:var(--ink); }
   .btn.glow { background:linear-gradient(135deg,var(--a1),var(--a2)); color:#fff; border:none; box-shadow:0 10px 30px rgba(124,92,255,.35); }
-  #corner { position:absolute; top:-80px; right:-60px; width:260px; height:420px; z-index:5; touch-action:none; }
+  #corner { position:fixed; inset:0; width:100vw; height:100vh; z-index:50; pointer-events:none; }
 
   /* laptop demo */
   .laptop { margin:40px auto 0; max-width:960px; }
@@ -236,15 +236,17 @@ class Dangle {
     this.cv = canvas; this.ctx = canvas.getContext("2d"); this.bodies = []; this.opts = opts;
     this.held = null; this.last = null;
     const pos = e => { const r = this.cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-    canvas.addEventListener("pointerdown", e => { const [x, y] = pos(e), b = this.hit(x, y); if (!b) return;
-      this.held = b; b.grab = true; b.off = [b.x - x, b.y - y]; b.tx = b.x; b.ty = b.y; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = "grabbing"; e.preventDefault(); });
-    canvas.addEventListener("pointermove", e => { const [x, y] = pos(e), now = performance.now();
+    const target = opts.global ? window : canvas;
+    const setCursor = c => { (opts.global ? document.documentElement : canvas).style.cursor = c; };
+    target.addEventListener("pointerdown", e => { const [x, y] = pos(e), b = this.hit(x, y); if (!b) return;
+      this.held = b; b.grab = true; b.off = [b.x - x, b.y - y]; b.tx = b.x; b.ty = b.y; if (!opts.global) canvas.setPointerCapture(e.pointerId); setCursor("grabbing"); e.preventDefault(); }, { passive: false });
+    target.addEventListener("pointermove", e => { const [x, y] = pos(e), now = performance.now();
       if (this.held) { this.held.tx = x + this.held.off[0]; this.held.ty = y + this.held.off[1]; }
-      else { const b = this.hit(x, y); canvas.style.cursor = b ? "grab" : "default";
+      else { const b = this.hit(x, y); if (b || this.hovering) setCursor(b ? "grab" : ""); this.hovering = !!b;
         if (b && this.last) { const dt = Math.max((now - this.last.t) / 1000, .001), vx = (x - this.last.x) / dt, vy = (y - this.last.y) / dt;
           if (Math.hypot(vx, vy) > 400) { b.vx += vx * .5; b.vy += vy * .5; b.w -= vx * .004; } } }
       this.last = { x, y, t: now }; });
-    addEventListener("pointerup", () => { if (this.held) { this.held.grab = false; this.held = null; canvas.style.cursor = "default"; } });
+    addEventListener("pointerup", () => { if (this.held) { this.held.grab = false; this.held = null; setCursor(""); } });
     addEventListener("resize", () => this.resize()); this.resize();
   }
   resize() { this.dpr = Math.min(2, devicePixelRatio || 1); this.W = this.cv.clientWidth; this.H = this.cv.clientHeight; this.cv.width = this.W * this.dpr; this.cv.height = this.H * this.dpr; }
@@ -268,6 +270,7 @@ class Dangle {
         b.vx += (ax - b.vx * drag) * dt; b.vy += (ay - b.vy * drag) * dt; b.x += b.vx * dt; b.y += b.vy * dt;
         if (b.y < ay0 + 2) { b.y = ay0 + 2; if (b.vy < 0) b.vy *= -.4; }
         const m = (b.w2 || 40) / 2; if (b.x < m) { b.x = m; b.vx = Math.abs(b.vx) * .4; } if (b.x > this.W - m) { b.x = this.W - m; b.vx = -Math.abs(b.vx) * .4; } }
+      const maxY = this.H - (b.h2 || 40) - 4; if (b.y > maxY) { b.y = maxY; if (b.vy > 0) b.vy *= -.4; }
       const target = Math.atan2(-(b.x - ax0), b.y - ay0), kT = 110, cT = 2 * Math.sqrt(kT) * .16;
       let diff = Math.atan2(Math.sin(target - b.a), Math.cos(target - b.a)); b.w += (kT * diff - cT * b.w) * dt; b.a += b.w * dt;
     }
@@ -287,8 +290,8 @@ class Dangle {
   }
 }
 const engines = [];
-const corner = new Dangle(document.getElementById("corner"), { string: "#2a2840" });
-corner.add("assets/chars/glassNazar.png", .7, 210, 92, 0);
+const corner = new Dangle(document.getElementById("corner"), { string: "#2a2840", global: true });
+corner.add("assets/chars/glassNazar.png", .9, 170, 84, 0);
 const demo = new Dangle(document.getElementById("demo"));
 const start = [["glassNazar", .72, 150, 92]];
 start.forEach(([k, f, L, s]) => demo.add(`assets/chars/${k}.png`, f, L, s, 22));

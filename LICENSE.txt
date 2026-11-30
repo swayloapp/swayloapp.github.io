@@ -1,0 +1,11 @@
+SWAYLO — Your Desktop. Your Little Universe.
+Copyright © 2026 Shyam. All rights reserved.
+
+This software and its original artwork are the property of Shyam.
+You may download and use SWAYLO for personal use. You may not sell,
+redistribute modified copies, or claim this work as your own without
+written permission from the copyright holder.
+
+Emoji-style charms are drawn at runtime using the emoji font built into
+your operating system; that font belongs to its respective owner.
+Images you import yourself remain yours and are never included in SWAYLO.

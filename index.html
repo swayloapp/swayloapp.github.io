@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SWAYLO — Your Desktop. Your Little Universe.</title>
+<meta name="description" content="SWAYLO hangs cute charms from the edge of your screen on real physics strings. Grab them, swing them, flick them. Free for Mac and Windows. Works offline.">
+<meta property="og:title" content="SWAYLO — Your Desktop. Your Little Universe.">
+<meta property="og:description" content="Cute charms with real physics, hanging right on your desktop. Free for Mac and Windows.">
+<meta property="og:image" content="assets/logo.png">
+<link rel="icon" href="assets/favicon.png">
+<style>
+  :root { --ink:#16142a; --muted:#6b6880; --line:#ecebf3; --soft:#f6f5fb; --a1:#7c5cff; --a2:#ff5fa8; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, Roboto, sans-serif; color:var(--ink); background:#fff; }
+  a { color:inherit; text-decoration:none; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
+  .grad { background:linear-gradient(90deg,var(--a1),var(--a2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+  /* nav pill */
+  .nav { position:sticky; top:14px; z-index:20; display:flex; justify-content:center; }
+  .pill { display:flex; align-items:center; gap:6px; background:rgba(255,255,255,.85); backdrop-filter:blur(14px); border:1px solid var(--line);
+          border-radius:999px; padding:6px 6px 6px 14px; box-shadow:0 8px 30px rgba(22,20,42,.06); }
+  .pill .brand { display:flex; align-items:center; gap:8px; font-weight:800; margin-right:10px; }
+  .pill .brand img { width:26px; height:26px; border-radius:7px; }
+  .pill a.l { padding:8px 12px; border-radius:999px; font-size:14px; color:var(--muted); font-weight:500; }
+  .pill a.l:hover { background:var(--soft); color:var(--ink); }
+  .pill a.cta { background:var(--ink); color:#fff; padding:9px 16px; border-radius:999px; font-weight:700; font-size:14px; margin-left:6px; }
+
+  /* hero */
+  .hero { position:relative; text-align:center; padding:70px 0 30px; }
+  .badge { display:inline-flex; gap:8px; align-items:center; border:1px solid var(--line); border-radius:999px; padding:6px 12px; font-size:13px; color:var(--muted); }
+  .badge b { color:#14a36b; background:#e9f9f1; border-radius:999px; padding:2px 8px; font-size:12px; }
+  h1 { font-size:clamp(42px, 7.2vw, 84px); line-height:1.02; letter-spacing:-2px; margin:22px auto 12px; font-weight:900; max-width:900px; }
+  .tag { font-size:22px; font-weight:700; margin:0 0 10px; }
+  .sub { color:var(--muted); font-size:18px; max-width:600px; margin:0 auto 26px; line-height:1.55; }
+  .row { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:13px 20px; border-radius:999px; font-weight:700; font-size:15px; border:1px solid var(--line); background:#fff; cursor:pointer; transition:transform .15s; }
+  .btn:hover { transform:translateY(-2px); }
+  .btn.dark { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .btn.glow { background:linear-gradient(135deg,var(--a1),var(--a2)); color:#fff; border:none; box-shadow:0 10px 30px rgba(124,92,255,.35); }
+  #corner { position:absolute; top:-80px; right:-60px; width:260px; height:420px; z-index:5; touch-action:none; }
+
+  /* laptop demo */
+  .laptop { margin:40px auto 0; max-width:960px; }
+  .screen { position:relative; background:#0d0d14; border-radius:22px 22px 0 0; padding:14px; box-shadow:0 40px 80px rgba(22,20,42,.22); }
+  .display { position:relative; border-radius:10px; overflow:hidden; aspect-ratio:16/10;
+             background: radial-gradient(800px 400px at 70% 0%, #6b4fd8 0%, transparent 60%), linear-gradient(160deg,#1b1f4a,#3d2459 60%,#7a3a6a); }
+  .menubar { position:absolute; top:0; left:0; right:0; height:22px; background:rgba(255,255,255,.12); backdrop-filter:blur(8px); display:flex; align-items:center; gap:14px; padding:0 12px; font-size:11px; color:#fff; z-index:2; }
+  .fakewin { position:absolute; left:8%; top:34%; width:46%; height:46%; background:rgba(255,255,255,.9); border-radius:10px; box-shadow:0 20px 40px rgba(0,0,0,.3); padding:30px 18px 12px; color:#333; font-size:12px; }
+  .fakewin::before { content:""; position:absolute; top:10px; left:12px; width:42px; height:10px; background: radial-gradient(circle at 5px 5px,#ff5f57 4px,transparent 5px), radial-gradient(circle at 21px 5px,#febc2e 4px,transparent 5px), radial-gradient(circle at 37px 5px,#28c840 4px,transparent 5px); }
+  .fakewin i { display:block; height:8px; border-radius:4px; background:#e9e7f2; margin:8px 0; }
+  #demo { position:absolute; inset:0; width:100%; height:100%; z-index:3; touch-action:none; }
+  .base { height:18px; background:linear-gradient(#d9d8e0,#b9b8c4); border-radius:0 0 18px 18px; margin:0 -40px; position:relative; }
+  .base::after { content:""; position:absolute; left:50%; top:0; transform:translateX(-50%); width:120px; height:7px; background:#a9a8b4; border-radius:0 0 8px 8px; }
+  .hint { color:var(--muted); font-size:14px; margin-top:18px; }
+
+  section { padding:90px 0; }
+  .eyebrow { text-transform:uppercase; letter-spacing:2px; font-size:12px; font-weight:800; color:var(--a1); }
+  h2 { font-size:clamp(32px,4.6vw,52px); letter-spacing:-1px; margin:10px 0 10px; line-height:1.05; }
+  .lead { color:var(--muted); font-size:18px; margin:0 0 34px; max-width:620px; line-height:1.5; }
+  .center { text-align:center; } .center .lead { margin-left:auto; margin-right:auto; }
+
+  .steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px; }
+  .step { background:var(--soft); border-radius:26px; padding:28px; }
+  .step .n { font-size:13px; font-weight:800; color:var(--a2); }
+  .step h3 { font-size:24px; margin:8px 0 6px; } .step p { color:var(--muted); margin:0; line-height:1.5; }
+
+  .own { display:grid; grid-template-columns:1.1fr 1fr; gap:40px; align-items:center; }
+  .flow { display:flex; align-items:center; justify-content:center; gap:14px; background:var(--soft); border-radius:28px; padding:40px 20px; font-size:15px; font-weight:700; }
+  .flow div { text-align:center; } .flow span { font-size:44px; display:block; margin-bottom:6px; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; } .chips span { border:1px solid var(--line); border-radius:999px; padding:7px 12px; font-size:14px; color:var(--muted); }
+
+  .collection { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px; }
+  .charm { background:#fff; border:1px solid var(--line); border-radius:22px; padding:16px 10px 12px; text-align:center; cursor:pointer; transition:transform .2s, box-shadow .2s; }
+  .charm:hover { transform:translateY(-4px) rotate(-2deg); box-shadow:0 14px 30px rgba(22,20,42,.08); }
+  .charm img { width:84px; height:84px; object-fit:contain; }
+  .charm b { display:block; font-size:14px; margin-top:6px; } .charm small { color:var(--muted); font-size:12px; }
+
+  .feat { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+  .f { border:1px solid var(--line); border-radius:22px; padding:22px; }
+  .f .i { font-size:26px; } .f h3 { margin:8px 0 4px; font-size:17px; } .f p { margin:0; color:var(--muted); font-size:15px; line-height:1.45; }
+
+  .dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px; }
+  .dlc { background:var(--soft); border-radius:28px; padding:30px; }
+  .dlc h3 { font-size:26px; margin:0 0 4px; } .dlc .req { color:var(--muted); margin:0 0 18px; }
+  .dlc .btn { margin:0 8px 8px 0; }
+  .dlc details { margin-top:12px; color:var(--muted); font-size:14px; } .dlc summary { cursor:pointer; font-weight:600; color:var(--ink); }
+  .dlc ol { padding-left:18px; line-height:1.7; }
+
+  .faq details { border-bottom:1px solid var(--line); padding:18px 0; }
+  .faq summary { cursor:pointer; font-weight:700; font-size:18px; list-style:none; }
+  .faq summary::after { content:"+"; float:right; color:var(--muted); }
+  .faq details[open] summary::after { content:"–"; }
+  .faq p { color:var(--muted); line-height:1.6; margin:10px 0 0; }
+
+  footer { border-top:1px solid var(--line); padding:40px 0 50px; color:var(--muted); font-size:14px; }
+  footer .wrap { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+  footer .brand { display:flex; align-items:center; gap:10px; font-weight:800; color:var(--ink); }
+  footer img { width:32px; height:32px; border-radius:8px; }
+  @media (max-width:820px) { .pill a.l { display:none; } .own { grid-template-columns:1fr; } #corner { display:none; } .fakewin { display:none; } }
+</style>
+</head>
+<body>
+
+<div class="nav"><div class="pill">
+  <a class="brand" href="#"><img src="assets/logo.png" alt="SWAYLO logo">SWAYLO</a>
+  <a class="l" href="#demo-section">Demo</a><a class="l" href="#collection">Charms</a><a class="l" href="#how">How it works</a><a class="l" href="#faq">FAQ</a>
+  <a class="cta" href="#download">Get SWAYLO — Free</a>
+</div></div>
+
+<header class="hero wrap">
+  <canvas id="corner" aria-label="A charm you can swing"></canvas>
+  <div class="badge">v1.0 for Mac &amp; Windows <b>Free</b></div>
+  <h1>Give your screen a <span class="grad">little universe.</span></h1>
+  <p class="tag">Your Desktop. Your Little Universe.</p>
+  <p class="sub">Tiny charms hang from the edge of your screen on real strings. Pull them, let go, flick them. Then get back to work while they sway.</p>
+  <div class="row">
+    <a class="btn glow" href="#download">⬇ Download free</a>
+    <a class="btn" href="#demo-section">👆 Try it here</a>
+  </div>
+
+  <div class="laptop" id="demo-section">
+    <div class="screen"><div class="display">
+      <div class="menubar"><b></b> Finder &nbsp; File &nbsp; Edit &nbsp; View <span style="margin-left:auto">✦ &nbsp; 9:41</span></div>
+      <div class="fakewin"><b>Assignment.docx</b><i></i><i style="width:80%"></i><i style="width:90%"></i><i style="width:60%"></i></div>
+      <canvas id="demo" aria-label="Interactive demo: drag and flick the charms"></canvas>
+    </div></div>
+    <div class="base"></div>
+  </div>
+  <p class="hint">Grab a charm, pull it down and let go. Or swipe your mouse fast through it.</p>
+</header>
+
+<section id="how"><div class="wrap center">
+  <div class="eyebrow">How it works</div>
+  <h2>Choose. Drop. Play.</h2>
+  <p class="lead">No setup, no account. It just hangs there being cute.</p>
+  <div class="steps" style="text-align:left">
+    <div class="step"><div class="n">01</div><h3>Pick a charm</h3><p>Lucky charms, planets, pets, heroes, festival lights, or your own picture.</p></div>
+    <div class="step"><div class="n">02</div><h3>Hang it</h3><p>It drops onto the edge of your screen with a real string and swings into place.</p></div>
+    <div class="step"><div class="n">03</div><h3>Play anytime</h3><p>Drag it, flick it, stretch the string. Clicks pass straight through when you're working.</p></div>
+  </div>
+</div></section>
+
+<section style="background:var(--soft)"><div class="wrap own">
+  <div>
+    <div class="eyebrow">Your own charms</div>
+    <h2>Bring your <span class="grad">own charm.</span></h2>
+    <p class="lead">Your pet, your favourite character, your best friend's face. SWAYLO cleans up white, green-screen and fake-transparent backgrounds by itself.</p>
+    <div class="chips"><span>PNG · JPG · GIF · WebP</span><span>Auto background removal</span><span>Animated GIFs</span><span>Stays on your computer</span></div>
+  </div>
+  <div class="flow" style="background:#fff"><div><span>🖼️</span>Any image</div>→<div><span>✨</span>SWAYLO</div>→<div><span>💻</span>On your screen</div></div>
+</div></section>
+
+<section id="collection"><div class="wrap center">
+  <div class="eyebrow">Charm collection</div>
+  <h2>Find your favourite.</h2>
+  <p class="lead">Click any charm to hang it in the demo above.</p>
+  <div class="collection" id="grid"></div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap center">
+  <div class="eyebrow">Features</div>
+  <h2>Small app. Big personality.</h2>
+  <p class="lead">Built to be fun without ever getting in your way.</p>
+  <div class="feat" style="text-align:left">
+    <div class="f"><div class="i">🪢</div><h3>Real physics</h3><p>Gravity, momentum, a stretchy string and natural settling.</p></div>
+    <div class="f"><div class="i">🖱️</div><h3>Click-through</h3><p>Your clicks go straight to your apps unless you point at a charm.</p></div>
+    <div class="f"><div class="i">🔋</div><h3>Battery friendly</h3><p>Stops drawing completely when charms are still.</p></div>
+    <div class="f"><div class="i">🖥️</div><h3>Any edge, any screen</h3><p>Top, sides or bottom, across multiple displays.</p></div>
+    <div class="f"><div class="i">🎛️</div><h3>Animation Studio</h3><p>Tune gravity, weight, damping, size and spin (Mac).</p></div>
+    <div class="f"><div class="i">📴</div><h3>Fully offline</h3><p>No internet needed, ever. No account, no ads, no tracking.</p></div>
+  </div>
+</div></section>
+
+<section id="download" style="background:var(--soft)"><div class="wrap">
+  <div class="center"><div class="eyebrow">Download</div><h2>Ready to float?</h2>
+  <p class="lead">SWAYLO is free. Mac and Windows.</p></div>
+  <div class="dl">
+    <div class="dlc">
+      <h3>🍎 Mac</h3><p class="req">macOS 14 Sonoma or later</p>
+      <a class="btn dark" id="dl-mac" href="#">Download for Apple chip (M1–M4)</a>
+      <a class="btn" id="dl-intel" href="#">Intel Mac</a>
+      <details><summary>First time opening it?</summary><ol>
+        <li>Open the .dmg and drag <b>Swaylo</b> into <b>Applications</b>.</li>
+        <li>Open Swaylo. If macOS says it can't check it, click <b>Done</b>.</li>
+        <li>Open <b>System Settings › Privacy &amp; Security</b>, scroll down, click <b>Open Anyway</b>.</li></ol></details>
+    </div>
+    <div class="dlc">
+      <h3>🪟 Windows</h3><p class="req">Windows 10 &amp; 11 (64-bit)</p>
+      <a class="btn dark" id="dl-win" href="#">Download for Windows (.zip)</a>
+      <details><summary>First time opening it?</summary><ol>
+        <li>Right-click the zip › <b>Extract All</b>.</li>
+        <li>Double-click <b>Swaylo.exe</b>.</li>
+        <li>If you see "Windows protected your PC": <b>More info › Run anyway</b>.</li></ol></details>
+    </div>
+  </div>
+  <p class="center hint">100% free · No account · Works offline</p>
+</div></section>
+
+<section id="faq"><div class="wrap" style="max-width:820px">
+  <div class="center"><div class="eyebrow">FAQ</div><h2>Questions? Answers.</h2></div>
+  <div class="faq">
+    <details><summary>What is SWAYLO?</summary><p>A small desktop app that hangs cute charms from the edge of your screen. They swing with real physics, and you can grab and flick them whenever you like.</p></details>
+    <details><summary>Is it really free?</summary><p>Yes. No subscription, no account, no ads, no in-app purchases.</p></details>
+    <details><summary>Will it block my clicks?</summary><p>No. Everywhere except the charm itself, your clicks go straight through to the apps underneath. You can also turn off touching completely.</p></details>
+    <details><summary>Will it slow down my laptop?</summary><p>When charms are still, SWAYLO stops drawing entirely. In our tests it used about 1–3% of one CPU core while swinging and well under 1% at rest. There's also a Battery Saver mode.</p></details>
+    <details><summary>Does it need the internet or my data?</summary><p>No. It works fully offline, has no account and no tracking. Pictures you import stay on your computer.</p></details>
+    <details><summary>Why does my computer show a warning the first time?</summary><p>SWAYLO is made by an independent developer and isn't signed with a paid Apple or Microsoft certificate. Follow the "First time opening it?" steps above; you only do it once.</p></details>
+    <details><summary>How do I remove it?</summary><p>Quit it from its menu-bar (Mac) or tray (Windows) icon, then delete the app. Your settings live in its own data folder, which you can delete too.</p></details>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="brand"><img src="assets/logo.png" alt="">SWAYLO</div>
+  <div>© <span id="yr">2026</span> Shyam. All rights reserved. · Your Desktop. Your Little Universe.</div>
+</div></footer>
+
+<script>
+// Download links → latest GitHub Release of the repository hosting this page.
+(function () {
+  const host = location.hostname, user = host.endsWith(".github.io") ? host.split(".")[0] : null;
+  const seg = location.pathname.split("/").filter(Boolean)[0];
+  const repo = (seg && !seg.endsWith(".html")) ? seg : (user ? host : "floaty");   // user.github.io repo has no path
+  const base = user ? `https://github.com/${user}/${repo}/releases/latest/download/` : "downloads/";
+  document.getElementById("dl-mac").href = base + "Swaylo-Mac-AppleChip.dmg";
+  document.getElementById("dl-intel").href = base + "Swaylo-Mac-Intel.dmg";
+  document.getElementById("dl-win").href = base + "Swaylo-Windows.zip";
+  document.getElementById("yr").textContent = Math.max(2026, new Date().getFullYear());
+})();
+
+// ---------- Dangle engine (same model as the app: rope + pendulum + rotational spring) ----------
+class Dangle {
+  constructor(canvas, opts = {}) {
+    this.cv = canvas; this.ctx = canvas.getContext("2d"); this.bodies = []; this.opts = opts;
+    this.held = null; this.last = null;
+    const pos = e => { const r = this.cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    canvas.addEventListener("pointerdown", e => { const [x, y] = pos(e), b = this.hit(x, y); if (!b) return;
+      this.held = b; b.grab = true; b.off = [b.x - x, b.y - y]; b.tx = b.x; b.ty = b.y; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = "grabbing"; e.preventDefault(); });
+    canvas.addEventListener("pointermove", e => { const [x, y] = pos(e), now = performance.now();
+      if (this.held) { this.held.tx = x + this.held.off[0]; this.held.ty = y + this.held.off[1]; }
+      else { const b = this.hit(x, y); canvas.style.cursor = b ? "grab" : "default";
+        if (b && this.last) { const dt = Math.max((now - this.last.t) / 1000, .001), vx = (x - this.last.x) / dt, vy = (y - this.last.y) / dt;
+          if (Math.hypot(vx, vy) > 400) { b.vx += vx * .5; b.vy += vy * .5; b.w -= vx * .004; } } }
+      this.last = { x, y, t: now }; });
+    addEventListener("pointerup", () => { if (this.held) { this.held.grab = false; this.held = null; canvas.style.cursor = "default"; } });
+    addEventListener("resize", () => this.resize()); this.resize();
+  }
+  resize() { this.dpr = Math.min(2, devicePixelRatio || 1); this.W = this.cv.clientWidth; this.H = this.cv.clientHeight; this.cv.width = this.W * this.dpr; this.cv.height = this.H * this.dpr; }
+  add(src, f, L, size, top = 0) {
+    const img = new Image(); img.src = src;
+    const b = { img, f, L, s: size, top, x: 0, y: 0, vx: 0, vy: 0, a: .5, w: 0, grab: false, new: true };
+    this.bodies.push(b); return b;
+  }
+  hit(px, py) { for (let i = this.bodies.length - 1; i >= 0; i--) { const b = this.bodies[i]; if (!b.w2) continue;
+    const c = Math.cos(b.a), s = Math.sin(b.a), dx = px - b.x, dy = py - b.y, lx = dx * c + dy * s, ly = -dx * s + dy * c;
+    if (Math.abs(lx) < b.w2 / 2 + 6 && ly > -6 && ly < b.h2 + 6) return b; } return null; }
+  step(dt) {
+    for (const b of this.bodies) {
+      const ax0 = this.W * b.f, ay0 = b.top; b.ax = ax0; b.ay = ay0;
+      if (b.new) { b.x = ax0 + b.L * .6; b.y = ay0 + b.L * .8; b.vx = -150; b.new = false; }
+      if (b.grab) { const k = Math.min(1, dt * 45), nx = b.x + (b.tx - b.x) * k, ny = b.y + (b.ty - b.y) * k;
+        b.vx = b.vx * .6 + (nx - b.x) / dt * .4; b.vy = b.vy * .6 + (ny - b.y) / dt * .4; b.x = nx; b.y = ny; }
+      else { let ax = 0, ay = 2400; const rx = b.x - ax0, ry = b.y - ay0, d = Math.hypot(rx, ry);
+        if (d > b.L) { const nx = rx / d, ny = ry / d, vn = b.vx * nx + b.vy * ny, F = 700 * (d - b.L) + vn * 24; ax -= nx * F; ay -= ny * F; }
+        const sp = Math.hypot(b.vx, b.vy), drag = .45 + (sp < 55 ? 2.4 * (1 - sp / 55) : 0);
+        b.vx += (ax - b.vx * drag) * dt; b.vy += (ay - b.vy * drag) * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+        if (b.y < ay0 + 2) { b.y = ay0 + 2; if (b.vy < 0) b.vy *= -.4; }
+        const m = (b.w2 || 40) / 2; if (b.x < m) { b.x = m; b.vx = Math.abs(b.vx) * .4; } if (b.x > this.W - m) { b.x = this.W - m; b.vx = -Math.abs(b.vx) * .4; } }
+      const target = Math.atan2(-(b.x - ax0), b.y - ay0), kT = 110, cT = 2 * Math.sqrt(kT) * .16;
+      let diff = Math.atan2(Math.sin(target - b.a), Math.cos(target - b.a)); b.w += (kT * diff - cT * b.w) * dt; b.a += b.w * dt;
+    }
+  }
+  draw() {
+    const c = this.ctx; c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); c.clearRect(0, 0, this.W, this.H);
+    for (const b of this.bodies) {
+      const d = Math.hypot(b.x - b.ax, b.y - b.ay), slack = Math.max(0, b.L - d), cy = (b.ay + b.y) / 2 + slack * .7;
+      for (const [col, lw] of [["rgba(0,0,0,.28)", 3], [this.opts.string || "#fff", 1.6]]) {
+        c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(b.ax, b.ay); c.quadraticCurveTo((b.ax + b.x) / 2, cy, b.x, b.y); c.stroke(); }
+      c.fillStyle = "#d9b45a"; c.beginPath(); c.arc(b.ax, b.ay + 2, 3.5, 0, 7); c.fill();
+      if (b.img.complete && b.img.naturalWidth) {
+        const ar = b.img.naturalWidth / b.img.naturalHeight, w = ar >= 1 ? b.s : b.s * ar, h = ar >= 1 ? b.s / ar : b.s; b.w2 = w; b.h2 = h;
+        c.save(); c.translate(b.x, b.y); c.rotate(b.a); c.shadowColor = "rgba(0,0,0,.3)"; c.shadowBlur = 12; c.shadowOffsetY = 6;
+        c.drawImage(b.img, -w / 2, 0, w, h); c.restore(); }
+    }
+  }
+}
+const engines = [];
+const corner = new Dangle(document.getElementById("corner"), { string: "#2a2840" });
+corner.add("assets/chars/glassNazar.png", .7, 210, 92, 0);
+const demo = new Dangle(document.getElementById("demo"));
+const start = [["glassNazar", .2, 120, 78], ["nimbuMirchi", .36, 70, 92], ["webSlinger", .55, 150, 88], ["moon", .72, 90, 74], ["star_0", .86, 50, 60]];
+start.forEach(([k, f, L, s]) => demo.add(`assets/chars/${k}.png`, f, L, s, 22));
+engines.push(corner, demo);
+let prev = performance.now();
+(function loop(t) { let dt = Math.min(.05, (t - prev) / 1000); prev = t;
+  while (dt > 0) { const h = Math.min(dt, 1 / 240); engines.forEach(e => e.step(h)); dt -= h; }
+  engines.forEach(e => e.draw()); requestAnimationFrame(loop); })(prev);
+
+// ---------- Charm collection: click to hang in the demo ----------
+const charms = [["glassNazar","Glass Nazar","Lucky"],["nimbuMirchi","Nimbu Mirchi","Lucky"],["webSlinger","Sky Swinger","Hero"],["nightGuardian","Night Guardian","Hero"],
+  ["moon","Sleepy Moon","Space"],["star_0","Twinkle Star","Space"],["saturn","Saturn","Space"],["galaxy_0","Galaxy","Space"],["kitty_0","Kitty","Cute"],
+  ["bunny","Bunny","Cute"],["bear","Honey Bear","Cute"],["floatie_0","Floatie","Cute"],["butterfly_0","Butterfly","Nature"],["daisy","Daisy","Nature"],
+  ["cloud","Happy Cloud","Nature"],["bauble","Bauble","Festive"],["pumpkin","Pumpkin","Festive"],["diya_0","Diya","Festive"],["lantern","Lantern","Festive"],["luckyCoin","Lucky Coin","Lucky"]];
+const grid = document.getElementById("grid");
+charms.forEach(([k, n, c]) => {
+  const el = document.createElement("div"); el.className = "charm";
+  el.innerHTML = `<img src="assets/chars/${k}.png" alt="${n}"><b>${n}</b><small>${c} · click to hang ↑</small>`;
+  el.onclick = () => { if (demo.bodies.length >= 7) demo.bodies.shift();
+    demo.add(`assets/chars/${k}.png`, .12 + Math.random() * .76, 60 + Math.random() * 110, 80, 22);
+    document.getElementById("demo-section").scrollIntoView({ behavior: "smooth", block: "center" }); };
+  grid.appendChild(el);
+});
+</script>
+</body>
+</html>

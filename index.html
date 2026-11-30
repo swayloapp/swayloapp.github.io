@@ -8,6 +8,7 @@
 <meta property="og:title" content="SWAYLO — Your Desktop. Your Little Universe.">
 <meta property="og:description" content="Cute charms with real physics, hanging right on your desktop. Free for Mac and Windows.">
 <link rel="icon" href="assets/favicon.png">
+<link rel="preload" as="image" href="assets/chars/glassNazar.png">
 <link rel="canonical" href="https://swayloapp.github.io/">
 <meta name="keywords" content="SWAYLO, desktop charms, dangling charms, desk pet, desktop companion, nazar on screen, evil eye desktop, screen buddy, mac desktop app, windows desktop app, free desktop toy, swinging charm">
 <meta name="author" content="Shyam Mohan">
@@ -309,6 +310,7 @@ class Dangle {
   draw() {
     const c = this.ctx; c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); c.clearRect(0, 0, this.W, this.H);
     for (const b of this.bodies) {
+      if (!(b.img.complete && b.img.naturalWidth)) continue;   // draw rope only once the charm has loaded
       const d = Math.hypot(b.x - b.ax, b.y - b.ay), slack = Math.max(0, b.L - d), cy = (b.ay + b.y) / 2 + slack * .7;
       for (const [col, lw] of [["rgba(0,0,0,.28)", 3], [this.opts.string || "#fff", 1.6]]) {
         c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(b.ax, b.ay); c.quadraticCurveTo((b.ax + b.x) / 2, cy, b.x, b.y); c.stroke(); }
@@ -340,7 +342,7 @@ const charms = [["glassNazar","Glass Nazar","Lucky"],["pumpkin3d","Jack-o'-Lante
 const grid = document.getElementById("grid");
 charms.forEach(([k, n, c]) => {
   const el = document.createElement("div"); el.className = "charm";
-  el.innerHTML = `<img src="assets/chars/${k}.png" alt="${n}"><b>${n}</b><small>${c} · click to hang ↑</small>`;
+  el.innerHTML = `<img src="assets/chars/${k}.png" alt="${n}" loading="lazy" decoding="async"><b>${n}</b><small>${c} · click to hang ↑</small>`;
   el.onclick = () => { demo.bodies.length = 0;   // one charm at a time keeps it clean
     demo.add(`assets/chars/${k}.png`, .74, 170, 100, 22);
     document.getElementById("demo-section").scrollIntoView({ behavior: "smooth", block: "center" }); };

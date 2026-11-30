@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://swayloapp.github.io/sitemap.xml

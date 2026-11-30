@@ -1,7 +1,7 @@
 SWAYLO — Your Desktop. Your Little Universe.
-Copyright © 2026 Shyam. All rights reserved.
+Copyright © 2026 Shyam Mohan. All rights reserved.
 
-This software and its original artwork are the property of Shyam.
+This software and its original artwork are the property of Shyam Mohan.
 You may download and use SWAYLO for personal use. You may not sell,
 redistribute modified copies, or claim this work as your own without
 written permission from the copyright holder.

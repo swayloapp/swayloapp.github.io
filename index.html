@@ -129,7 +129,7 @@
     </div></div>
     <div class="base"></div>
   </div>
-  <p class="hint">Grab a charm, pull it down and let go. Or swipe your mouse fast through it.</p>
+  <p class="hint">Grab the charm, pull it down and let go. Or swipe your mouse fast through it.</p>
 </header>
 
 <section id="how"><div class="wrap center">
@@ -156,7 +156,7 @@
 <section id="collection"><div class="wrap center">
   <div class="eyebrow">Charm collection</div>
   <h2>Find your favourite.</h2>
-  <p class="lead">Click any charm to hang it in the demo above.</p>
+  <p class="lead">Click any charm to try it in the demo above.</p>
   <div class="collection" id="grid"></div>
 </div></section>
 
@@ -175,7 +175,7 @@
 </div></section>
 
 <section id="download" style="background:var(--soft)"><div class="wrap">
-  <div class="center"><div class="eyebrow">Download</div><h2>Ready to float?</h2>
+  <div class="center"><div class="eyebrow">Download</div><h2>Ready to sway?</h2>
   <p class="lead">SWAYLO is free. Mac and Windows.</p></div>
   <div class="dl">
     <div class="dlc">
@@ -290,7 +290,7 @@ const engines = [];
 const corner = new Dangle(document.getElementById("corner"), { string: "#2a2840" });
 corner.add("assets/chars/glassNazar.png", .7, 210, 92, 0);
 const demo = new Dangle(document.getElementById("demo"));
-const start = [["glassNazar", .2, 120, 78], ["nimbuMirchi", .36, 70, 92], ["webSlinger", .55, 150, 88], ["moon", .72, 90, 74], ["star_0", .86, 50, 60]];
+const start = [["glassNazar", .72, 150, 92]];
 start.forEach(([k, f, L, s]) => demo.add(`assets/chars/${k}.png`, f, L, s, 22));
 engines.push(corner, demo);
 let prev = performance.now();
@@ -307,8 +307,8 @@ const grid = document.getElementById("grid");
 charms.forEach(([k, n, c]) => {
   const el = document.createElement("div"); el.className = "charm";
   el.innerHTML = `<img src="assets/chars/${k}.png" alt="${n}"><b>${n}</b><small>${c} · click to hang ↑</small>`;
-  el.onclick = () => { if (demo.bodies.length >= 7) demo.bodies.shift();
-    demo.add(`assets/chars/${k}.png`, .12 + Math.random() * .76, 60 + Math.random() * 110, 80, 22);
+  el.onclick = () => { demo.bodies.length = 0;   // one charm at a time keeps it clean
+    demo.add(`assets/chars/${k}.png`, .72, 150, 92, 22);
     document.getElementById("demo-section").scrollIntoView({ behavior: "smooth", block: "center" }); };
   grid.appendChild(el);
 });

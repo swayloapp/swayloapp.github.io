@@ -259,6 +259,8 @@
   document.getElementById("dl-mac").href = base + "Swaylo-Mac-AppleChip.dmg";
   document.getElementById("dl-intel").href = base + "Swaylo-Mac-Intel.dmg";
   document.getElementById("dl-win").href = base + "Swaylo-Windows.zip";
+  for (const [id, name] of [["dl-mac", "download-mac-apple"], ["dl-intel", "download-mac-intel"], ["dl-win", "download-windows"]])
+    document.getElementById(id).addEventListener("click", () => { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, title: name, event: true }); });
   document.getElementById("yr").textContent = Math.max(2026, new Date().getFullYear());
 })();
 
@@ -349,5 +351,7 @@ charms.forEach(([k, n, c]) => {
   grid.appendChild(el);
 });
 </script>
+<!-- Privacy-friendly visitor counter (no cookies, no personal data) -->
+<script data-goatcounter="https://swaylo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

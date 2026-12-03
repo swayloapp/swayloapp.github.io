@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>SWAYLO</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SWAYLO">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f6f5fb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, sans-serif; color: #16142a;
+    background: radial-gradient(60% 50% at 15% 10%, #dfe8ff 0%, transparent 70%), radial-gradient(55% 45% at 90% 20%, #ffe1f0 0%, transparent 70%), #f6f5fb; }
+  #stage { position: fixed; inset: 0; width: 100vw; height: 100vh; touch-action: none; }
+  header { position: fixed; top: 0; left: 0; right: 0; padding: calc(env(safe-area-inset-top) + 8px) 18px 0; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+  header b { font-size: 17px; letter-spacing: .3px; }
+  header button { pointer-events: auto; }
+  .hint { position: fixed; left: 0; right: 0; top: 46%; text-align: center; color: #8a879c; font-size: 15px; pointer-events: none; transition: opacity .4s; }
+  .tray { position: fixed; left: 10px; right: 10px; bottom: calc(env(safe-area-inset-bottom) + 10px); background: rgba(255,255,255,.82); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(22,20,42,.07); border-radius: 22px; box-shadow: 0 10px 30px rgba(22,20,42,.08); padding: 10px 0 8px; }
+  .row { display: flex; gap: 8px; overflow-x: auto; padding: 0 12px; scrollbar-width: none; }
+  .row::-webkit-scrollbar { display: none; }
+  .ch { flex: 0 0 auto; width: 70px; text-align: center; border: none; background: none; padding: 4px 0; font: inherit; color: inherit; }
+  .ch img { width: 54px; height: 54px; object-fit: contain; display: block; margin: 0 auto 3px; transition: transform .15s; }
+  .ch:active img { transform: scale(.9); }
+  .ch span { font-size: 10.5px; color: #5e5b72; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 16px 0; font-size: 11px; color: #a09db5; }
+  .pill { border: none; background: rgba(22,20,42,.06); color: #16142a; border-radius: 999px; padding: 7px 12px; font: 600 13px -apple-system, sans-serif; }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<header><b>SWAYLO</b><button class="pill" id="clear">Clear</button></header>
+<div class="hint" id="hint">Tap a charm below to hang it ✨<br>Then drag it and let go.</div>
+<div class="tray">
+  <div class="row" id="row"></div>
+  <div class="bar"><span>© 2026 Shyam Mohan</span><span>Works offline</span></div>
+</div>
+<script>
+// SWAYLO Web — same physics as the desktop app (rope + pendulum + rotational spring). © 2026 Shyam Mohan.
+const cv = document.getElementById("stage"), ctx = cv.getContext("2d");
+let W = 0, H = 0, dpr = 1;
+function resize() { dpr = Math.min(3, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; }
+addEventListener("resize", resize); resize();
+const TOP = () => (parseInt(getComputedStyle(document.documentElement).getPropertyValue("--sat")) || 0) + 44;
+const bodies = [];
+let defs = [];
+const SAVE = "swaylo-web";
+function save() { localStorage.setItem(SAVE, JSON.stringify(bodies.map(b => ({ k: b.k, f: b.f })))); }
+function add(def, f, drop = true) {
+  if (bodies.length >= 6) bodies.shift();
+  const img = new Image(); img.src = "charms/" + def.f;
+  const L = 120 + Math.random() * 90;
+  const b = { k: def.k, f: f ?? (0.15 + Math.random() * 0.7), L, s: 96, img, x: 0, y: 0, vx: drop ? -160 : 0, vy: 0, a: drop ? .5 : 0, w: 0, grab: false, fresh: true };
+  bodies.push(b); save(); document.getElementById("hint").style.opacity = 0;
+}
+fetch("charms.json").then(r => r.json()).then(list => {
+  defs = list;
+  const row = document.getElementById("row");
+  for (const d of list) {
+    const el = document.createElement("button"); el.className = "ch";
+    el.innerHTML = `<img src="charms/${d.f}" alt=""><span>${d.n}</span>`;
+    el.onclick = () => add(d);
+    row.appendChild(el);
+  }
+  const saved = JSON.parse(localStorage.getItem(SAVE) || "[]");
+  for (const s of saved) { const d = list.find(x => x.k === s.k); if (d) add(d, s.f, false); }
+  if (!saved.length) { const n = list.find(x => x.k === "glassNazar"); if (n) add(n, .5); }
+});
+document.getElementById("clear").onclick = () => { bodies.length = 0; save(); document.getElementById("hint").style.opacity = 1; };
+
+function step(dt) {
+  const top = 44 + (window.visualViewport ? 0 : 0);
+  for (const b of bodies) {
+    const ax0 = W * b.f, ay0 = top; b.ax = ax0; b.ay = ay0;
+    if (b.fresh) { b.x = ax0 + b.L * .5; b.y = ay0 + b.L * .8; b.fresh = false; }
+    if (b.grab) {
+      const k = Math.min(1, dt * 45), nx = b.x + (b.tx - b.x) * k, ny = b.y + (b.ty - b.y) * k;
+      b.vx = b.vx * .6 + (nx - b.x) / dt * .4; b.vy = b.vy * .6 + (ny - b.y) / dt * .4; b.x = nx; b.y = ny;
+    } else {
+      let ax = 0, ay = 2400; const rx = b.x - ax0, ry = b.y - ay0, d = Math.hypot(rx, ry);
+      if (d > b.L) { const nx = rx / d, ny = ry / d, vn = b.vx * nx + b.vy * ny, F = 700 * (d - b.L) + vn * 24; ax -= nx * F; ay -= ny * F; }
+      const sp = Math.hypot(b.vx, b.vy), drag = .45 + (sp < 55 ? 2.4 * (1 - sp / 55) : 0);
+      b.vx += (ax - b.vx * drag) * dt; b.vy += (ay - b.vy * drag) * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+    }
+    const m = (b.w2 || 40) / 2, maxY = H - 150 - (b.h2 || 60);
+    if (b.y < ay0 + 2) { b.y = ay0 + 2; if (b.vy < 0) b.vy *= -.4; }
+    if (b.x < m) { b.x = m; b.vx = Math.abs(b.vx) * .4; } if (b.x > W - m) { b.x = W - m; b.vx = -Math.abs(b.vx) * .4; }
+    if (b.y > maxY) { b.y = maxY; if (b.vy > 0) b.vy *= -.4; }
+    const target = Math.atan2(-(b.x - ax0), b.y - ay0), kT = 110, cT = 2 * Math.sqrt(kT) * .16;
+    const diff = Math.atan2(Math.sin(target - b.a), Math.cos(target - b.a)); b.w += (kT * diff - cT * b.w) * dt; b.a += b.w * dt;
+  }
+}
+function draw() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  for (const b of bodies) {
+    if (!(b.img.complete && b.img.naturalWidth)) continue;
+    const d = Math.hypot(b.x - b.ax, b.y - b.ay), slack = Math.max(0, b.L - d);
+    for (const [c, lw] of [["rgba(22,20,42,.25)", 3], ["#ffffff", 1.6]]) {
+      ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(b.ax, b.ay);
+      ctx.quadraticCurveTo((b.ax + b.x) / 2, (b.ay + b.y) / 2 + slack * .7, b.x, b.y); ctx.stroke();
+    }
+    ctx.fillStyle = "#d9b45a"; ctx.beginPath(); ctx.arc(b.ax, b.ay + 2, 3.5, 0, 7); ctx.fill();
+    const ar = b.img.naturalWidth / b.img.naturalHeight, w = ar >= 1 ? b.s : b.s * ar, h = ar >= 1 ? b.s / ar : b.s; b.w2 = w; b.h2 = h;
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a); ctx.shadowColor = "rgba(0,0,0,.22)"; ctx.shadowBlur = 14; ctx.shadowOffsetY = 7;
+    ctx.drawImage(b.img, -w / 2, 0, w, h); ctx.restore();
+  }
+}
+function hit(px, py) {
+  for (let i = bodies.length - 1; i >= 0; i--) { const b = bodies[i]; if (!b.w2) continue;
+    const c = Math.cos(b.a), s = Math.sin(b.a), dx = px - b.x, dy = py - b.y, lx = dx * c + dy * s, ly = -dx * s + dy * c;
+    if (Math.abs(lx) < b.w2 / 2 + 14 && ly > -14 && ly < b.h2 + 14) return b; }
+  return null;
+}
+let held = null, off = [0, 0];
+cv.addEventListener("pointerdown", e => { const b = hit(e.clientX, e.clientY); if (!b) return; held = b; b.grab = true; off = [b.x - e.clientX, b.y - e.clientY]; b.tx = b.x; b.ty = b.y; cv.setPointerCapture(e.pointerId); if (navigator.vibrate) navigator.vibrate(8); });
+cv.addEventListener("pointermove", e => { if (held) { held.tx = e.clientX + off[0]; held.ty = e.clientY + off[1]; } });
+const up = () => { if (held) { held.grab = false; held.w += held.vx * .0025; held = null; } };
+cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+let prev = performance.now();
+(function loop(t) { let dt = Math.min(.05, (t - prev) / 1000); prev = t; while (dt > 0) { const h = Math.min(dt, 1 / 240); step(h); dt -= h; } draw(); requestAnimationFrame(loop); })(prev);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
